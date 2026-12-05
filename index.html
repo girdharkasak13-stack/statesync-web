@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StateSync Web</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#e8ecf2;--pn:#fff;--ink:#1c2633;--mut:#5b6778;--ln:#cfd6e0;--ac:#2f5bd6;--acs:#e3eaff;--ok:#15803d;--wn:#b45309;--wns:#fff1dc;--er:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151d;--pn:#19212d;--ink:#e6ebf3;--mut:#9aa6b8;--ln:#2d3a4c;--ac:#7c9cff;--acs:#22305a;--ok:#4ade80;--wn:#fbbf24;--wns:#3a2c10;--er:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151d;--pn:#19212d;--ink:#e6ebf3;--mut:#9aa6b8;--ln:#2d3a4c;--ac:#7c9cff;--acs:#22305a;--ok:#4ade80;--wn:#fbbf24;--wns:#3a2c10;--er:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mut);margin:0 0 14px;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--ln);background:var(--pn);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+:root:not([data-theme="light"]) button.pri{color:#0b1020}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.dev{background:var(--pn);border:1px solid var(--ln);border-radius:14px;overflow:hidden;min-height:430px;display:flex;flex-direction:column}
+.dh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}
+.dh h2{font-size:16px;margin:0;margin-right:auto}
+.sw{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}
+.badge{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--acs);color:var(--ac);font-weight:600}
+.badge.off{background:var(--wns);color:var(--wn)}
+.body{padding:12px;flex:1}
+.blank{display:grid;place-items:center;text-align:center;color:var(--mut);height:100%;gap:10px;padding:20px}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps button{flex:1;font-size:13px}
+.steps button.on{background:var(--ink);color:var(--pn);border-color:var(--ink)}
+.row{display:flex;gap:6px;margin-bottom:8px}
+input[type=text],input[type=number]{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink)}
+input.cf{border-color:var(--er);background:var(--wns)}
+.row button.sel{background:var(--acs);border-color:var(--ac);color:var(--ac);font-weight:600}
+label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.calc{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--acs);font-variant-numeric:tabular-nums}
+.resume{background:var(--acs);border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.resume b{display:block;margin-bottom:2px}
+.conf{border:1px solid var(--er);border-radius:10px;padding:10px 12px;margin:0 12px 12px}
+.conf p{margin:0 0 8px;font-size:14px}
+.conf button{margin-right:6px}
+.log{margin-top:14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
+.log h3{margin:0 0 6px;font-size:15px}
+.ev{font-size:13px;padding:3px 0;border-top:1px solid var(--ln);display:flex;gap:8px;font-variant-numeric:tabular-nums}
+.ev:first-of-type{border-top:0}
+.ev i{font-style:normal;font-weight:600;min-width:64px}
+.ev .synced{color:var(--ok)}.ev .queued{color:var(--wn)}.ev .conflict{color:var(--er)}
+.cv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.cc{border:2px solid var(--ln);border-radius:10px;padding:8px;cursor:pointer;min-width:0;background:var(--bg)}
+.cc.on{border-color:var(--ac);background:var(--acs)}
+.cc small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc b{font-size:19px;font-variant-numeric:tabular-nums}
+.cc svg{width:100%;height:46px}.cc table{font-size:12px;width:100%}
+select{font:inherit;font-size:13px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--ink);padding:6px}
+input:disabled{opacity:.55}
+input[type=range]{width:100%}
+.hidden{display:none!important}
+</style></head><body>
+<div class="wrap">
+<h1>StateSync Web</h1>
+<p class="sub">Every action becomes an event. Any device can replay the events and rebuild exactly where you were: stage, selection, unsaved edits and calculations. Try it: go offline on Laptop A, edit, then sign in on Tablet B. Set a device to Viewer, lock a widget, or drag the time-travel slider. Everything survives a page refresh.</p>
+<div class="bar">
+<button class="pri" id="scn">Play conflict scenario</button>
+<button id="rst">Reset demo</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="log"><h3>Time travel: replay the event log</h3><input type="range" id="tt" min="0" max="0" value="0" aria-label="Replay position"><div id="ttv"></div></div>
+<div class="log"><h3>Event log</h3><div id="log"></div></div>
+</div>
+<script>
+const NAMES={design:'Design',configure:'Configure',publish:'Publish'};
+const LWW=['step','selected'];
+let S,D;
+const mk=n=>({name:n,role:'Editor',signed:false,online:true,state:{},base:{},queue:[],conf:[],dead:false,resume:false});
+function reset(){
+ S={keys:{},seq:0,log:[]};
+ D={A:mk('Laptop A'),B:mk('Tablet B')};
+ const init={'w1.title':'Revenue','w2.title':'Active users','w3.title':'Churn','cfg.units':1200,'cfg.price':49,'pub.name':'','step':'design','selected':'w1','lock.w1':'','lock.w2':'','lock.w3':''};
+ for(const k in init)S.keys[k]={value:init[k],ver:++S.seq,by:'seed'};
+ S.init={...init};S.hist=[];
+ D.A.signed=true;pull(D.A);
+}
+function lg(d,text,cls){S.log.unshift({d:d.name,text,cls});if(S.log.length>40)S.log.pop()}
+function pull(d){
+ for(const k in S.keys){const s=S.keys[k];
+  if(s.ver>(d.base[k]||0)&&!d.queue.some(e=>e.key===k)&&!d.conf.some(c=>c.key===k)){d.state[k]=s.value;d.base[k]=s.ver}}
+}
+function commit(d,key,value){
+ S.keys[key]={value,ver:++S.seq,by:d.name};d.base[key]=S.seq;S.hist.push({key,value,by:d.name});
+ lg(d,key+' = '+value,'synced');
+ for(const o of Object.values(D))if(o!==d&&o.online&&o.signed&&!o.dead)pull(o);
+}
+function edit(d,key,val){
+ if(d.state[key]===val)return;
+ const w=key.startsWith('lock.')?key.slice(5):key.split('.')[0],lk=d.state['lock.'+w];
+ if(!LWW.includes(key)&&(d.role==='Viewer'||(lk&&lk!==d.name))){lg(d,'blocked: '+key+(d.role==='Viewer'?' (Viewer role)':' is locked by '+lk),'conflict');render();return}
+ d.state[key]=val;
+ const q=d.queue.find(e=>e.key===key);
+ if(q)q.value=val;else{d.queue.push({key,value:val,baseVer:d.base[key]||0});
+  if(!d.online)lg(d,key+' = '+val+' (saved on device)','queued')}
+ if(d.online)flush(d);
+ render();
+}
+function flush(d){
+ while(d.queue.length){
+  const e=d.queue.shift(),s=S.keys[e.key];
+  if(!LWW.includes(e.key)&&s&&s.ver>e.baseVer&&s.by!==d.name&&s.value!==e.value){
+   d.conf.push({key:e.key,mine:e.value,theirs:s.value,by:s.by});
+   lg(d,'conflict on '+e.key+': "'+e.value+'" vs "'+s.value+'"','conflict');continue}
+  commit(d,e.key,e.value)}
+}
+function setOnline(d,on){
+ d.online=on;
+ if(on&&d.signed&&!d.dead){flush(d);pull(d);lg(d,'back online, synced','synced')}
+ else if(!on)lg(d,'went offline, edits stay on this device','queued');
+ render();
+}
+function resolve(d,i,mine){
+ const c=d.conf.splice(i,1)[0];
+ if(mine)commit(d,c.key,c.mine);else{d.state[c.key]=c.theirs;d.base[c.key]=S.keys[c.key].ver;lg(d,'took '+c.by+"'s value for "+c.key,'synced')}
+ pull(d);render();
+}
+function paneHTML(id){return `
+<section class="dev" id="p${id}">
+<div class="dh"><h2></h2><span class="badge" data-badge></span>
+<label class="sw"><input type="checkbox" data-on checked> Online</label>
+<select data-role aria-label="Role"><option>Editor</option><option>Viewer</option></select><button data-crash>Close browser</button></div>
+<div data-blank class="body"></div>
+<div data-app class="hidden"><div class="body">
+<div class="resume hidden" data-resume><b>Welcome back. Here is where you left off.</b><span data-rtext></span><div style="margin-top:8px"><button class="pri" data-rgo>Continue</button></div></div>
+<div class="steps">${Object.keys(NAMES).map(s=>`<button data-step="${s}">${NAMES[s]}</button>`).join('')}</div>
+<div data-sec="design"><div class="cv" data-cv></div>
+${['w1','w2','w3'].map(w=>`<div class="row"><button data-sel="${w}">Select</button><input type="text" data-key="${w}.title" aria-label="Widget title"><button data-lock="${w}">Lock</button></div>`).join('')}
+</div>
+<div data-sec="configure" class="hidden">
+<label class="f">Units sold</label><input type="number" data-key="cfg.units">
+<label class="f">Price (₹)</label><input type="number" data-key="cfg.price">
+<div class="calc" data-calc></div></div>
+<div data-sec="publish" class="hidden">
+<label class="f">Dashboard name (unfinished publish form)</label><input type="text" data-key="pub.name" placeholder="e.g. Q4 sales overview">
+<div class="calc" data-pub></div></div>
+</div><div data-conf></div></div>
+</section>`}
+function build(){
+ const g=document.getElementById('grid');g.innerHTML=paneHTML('A')+paneHTML('B');
+ for(const id of['A','B']){const p=document.getElementById('p'+id);p.querySelector('h2').textContent=D[id].name}
+}
+function render(){
+ for(const id of['A','B']){
+  const d=D[id],p=document.getElementById('p'+id),$=s=>p.querySelector(s);
+  const q=d.queue.length+d.conf.length;
+  const b=$('[data-badge]');b.textContent=(d.online?'Online':'Offline')+(q?' · '+q+' unsaved':'');b.className='badge'+(d.online?'':' off');
+  $('[data-on]').checked=d.online;
+  $('[data-crash]').textContent=d.dead?'Reopen browser':'Close browser';
+  $('[data-crash]').classList.toggle('hidden',!d.signed);
+  const bl=$('[data-blank]'),app=$('[data-app]');
+  const showApp=d.signed&&!d.dead;
+  app.classList.toggle('hidden',!showApp);bl.classList.toggle('hidden',showApp);
+  if(!d.signed)bl.innerHTML='<div class="blank"><div>New device. Nothing on it yet.</div><button class="pri" data-signin>Sign in and resume</button></div>';
+  else if(d.dead)bl.innerHTML='<div class="blank"><div>Browser closed. Unsaved edits are safe on this device.</div></div>';
+  if(!showApp)continue;
+  const st=d.state;
+  p.querySelectorAll('[data-step]').forEach(x=>x.classList.toggle('on',x.dataset.step===st.step));
+  p.querySelectorAll('[data-sec]').forEach(x=>x.classList.toggle('hidden',x.dataset.sec!==st.step));
+  p.querySelectorAll('[data-sel]').forEach(x=>{const on=x.dataset.sel===st.selected;x.classList.toggle('sel',on);x.textContent=on?'Selected':'Select'});
+  p.querySelectorAll('[data-key]').forEach(x=>{
+   const k=x.dataset.key,v=st[k]===undefined?'':st[k];
+   if(document.activeElement!==x)x.value=v;
+   const lw=st['lock.'+k.split('.')[0]];x.disabled=d.role==='Viewer'||!!(lw&&lw!==d.name);
+   x.classList.toggle('cf',d.conf.some(c=>c.key===k))});
+  const t=st[st.selected+'.title'],tot=(+st['cfg.units']||0)*(+st['cfg.price']||0);
+  $('[data-calc]').textContent=t+': '+st['cfg.units']+' × ₹'+st['cfg.price']+' = ₹'+tot.toLocaleString('en-IN')+' (live, never saved)';
+  const U=+st['cfg.units']||0,P=+st['cfg.price']||0,L=w=>st['lock.'+w]?' 🔒 '+esc(st['lock.'+w]):'',C=w=>'cc'+(st.selected===w?' on':'');
+  $('[data-cv]').innerHTML=`<div class="${C('w1')}" data-pick="w1"><small>${esc(st['w1.title'])}${L('w1')}</small><b>₹${tot.toLocaleString('en-IN')}</b></div><div class="${C('w2')}" data-pick="w2"><small>${esc(st['w2.title'])}${L('w2')}</small><svg viewBox="0 0 100 40">${[3,5,4,7,6].map((x,i)=>{const h=Math.min(38,x*U/400);return `<rect x="${i*20+3}" y="${40-h}" width="14" height="${h}" fill="var(--ac)"/>`}).join('')}</svg></div><div class="${C('w3')}" data-pick="w3"><small>${esc(st['w3.title'])}${L('w3')}</small><table><tr><td>Units</td><td>${U}</td></tr><tr><td>Price</td><td>₹${P}</td></tr></table></div>`;
+  p.querySelectorAll('[data-lock]').forEach(x=>{const l=st['lock.'+x.dataset.lock];x.textContent=l?(l===d.name?'Unlock':'Locked: '+l):'Lock'});
+  $('[data-role]').value=d.role;
+  $('[data-pub]').textContent=st['pub.name']?'Ready to publish "'+st['pub.name']+'".':'Name is empty. Publish stays blocked.';
+  const rs=$('[data-resume]');rs.classList.toggle('hidden',!d.resume);
+  $('[data-rtext]').textContent='You were editing "'+t+'" at the '+NAMES[st.step]+' step, with '+q+' unsaved change'+(q===1?'':'s')+(st['pub.name']?', and a half-filled publish form':'')+'.';
+  $('[data-conf]').innerHTML=d.conf.map((c,i)=>`<div class="conf"><p><b>${c.key}</b> changed on ${c.by} while you were away.<br>You: "${esc(c.mine)}" · ${c.by}: "${esc(c.theirs)}"</p><button data-keep="${i}" class="pri">Keep mine</button><button data-take="${i}">Take theirs</button></div>`).join('');
+ }
+ save();tt();
+ document.getElementById('log').innerHTML=S.log.map(e=>`<div class="ev"><i>${e.d}</i><span class="${e.cls}">${esc(e.text)}</span></div>`).join('')||'<div class="ev">No events yet. Edit something.</div>';
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dev=el=>D[el.closest('.dev').id.slice(1)];
+document.addEventListener('click',e=>{
+ const t=e.target;if(!t.closest('.dev'))return;const d=dev(t);
+ if(t.dataset.signin!==undefined){d.signed=true;pull(d);d.resume=true;lg(d,'signed in, state rebuilt from events','synced');render()}
+ else if(t.dataset.crash!==undefined){d.dead=!d.dead;if(!d.dead){d.resume=true;if(d.online){flush(d);pull(d)}}else d.resume=false;render()}
+ else if(t.dataset.rgo!==undefined){d.resume=false;render()}
+ else if(t.closest('[data-pick]'))edit(d,'selected',t.closest('[data-pick]').dataset.pick);
+ else if(t.dataset.lock)edit(d,'lock.'+t.dataset.lock,d.state['lock.'+t.dataset.lock]?'':d.name);
+ else if(t.dataset.step)edit(d,'step',t.dataset.step);
+ else if(t.dataset.sel)edit(d,'selected',t.dataset.sel);
+ else if(t.dataset.keep!==undefined)resolve(d,+t.dataset.keep,true);
+ else if(t.dataset.take!==undefined)resolve(d,+t.dataset.take,false);
+});
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t.closest('.dev')||!t.dataset.key)return;
+ edit(dev(t),t.dataset.key,t.type==='number'?(+t.value):t.value);
+});
+document.addEventListener('change',e=>{if(e.target.dataset.on!==undefined)setOnline(dev(e.target),e.target.checked);if(e.target.dataset.role!==undefined){dev(e.target).role=e.target.value;lg(dev(e.target),'role set to '+e.target.value,'synced');render()}});
+document.getElementById('rst').onclick=()=>{try{localStorage.removeItem('ss')}catch(e){}reset();build();render()};
+document.getElementById('scn').onclick=()=>{
+ reset();build();const A=D.A,B=D.B;
+ B.signed=true;pull(B);B.resume=true;
+ A.online=false;lg(A,'went offline, edits stay on this device','queued');
+ edit(A,'w1.title','Q4 Revenue');edit(A,'cfg.price',59);
+ edit(B,'w1.title','Revenue (INR)');edit(B,'w2.title','Daily active users');
+ render();
+};
+function save(){try{localStorage.setItem('ss',JSON.stringify({S,D}))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem('ss'));if(j&&j.S&&j.S.hist){S=j.S;D=j.D;return true}}catch(e){}return false}
+function tt(){const r=document.getElementById('tt'),n=S.hist.length;if(r.dataset.f!=='0'){r.max=n;r.value=n}else r.max=n;const k={...S.init};for(const e of S.hist.slice(0,+r.value))k[e.key]=e.value;
+ document.getElementById('ttv').innerHTML='<p style="margin:6px 0">After '+r.value+' of '+n+' synced events: step <b>'+k.step+'</b>, selected <b>'+esc(k[k.selected+'.title'])+'</b>, units '+k['cfg.units']+', price ₹'+k['cfg.price']+', name "'+esc(k['pub.name'])+'"</p>'+['w1','w2','w3'].map(w=>'<span class="badge" style="margin-right:6px">'+esc(k[w+'.title'])+'</span>').join('')}
+document.getElementById('tt').oninput=e=>{e.target.dataset.f=(+e.target.value===+e.target.max)?'1':'0';tt()};
+if(!load())reset();build();render();
+</script></body></html>
